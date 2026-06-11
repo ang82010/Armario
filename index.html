@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armario · AI Stylist</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Armario">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#2C2A27">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --charcoal: #2C2A27;
+    --warm-mid: #8B7D6B;
+    --gold: #C9A96E;
+    --sage: #A3AFA0;
+    --light-border: #E5DDD4;
+    --card-bg: #FFFFFF;
+    --tag-bg: #EDE7DF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--light-border);
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--charcoal);
+  }
+  .logo span { color: var(--gold); font-style: italic; }
+
+  .header-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    padding: 8px 20px;
+    border: 1px solid transparent;
+    border-radius: 40px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--warm-mid);
+    letter-spacing: 0.03em;
+  }
+  .tab-btn.active {
+    background: var(--charcoal);
+    color: var(--cream);
+    border-color: var(--charcoal);
+  }
+  .tab-btn:not(.active):hover {
+    border-color: var(--warm-mid);
+    color: var(--charcoal);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== WARDROBE SECTION ===== */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .item-count {
+    font-size: 13px;
+    color: var(--warm-mid);
+    letter-spacing: 0.05em;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 1.5px dashed var(--light-border);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: rgba(255,255,255,0.5);
+    margin-bottom: 36px;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--gold);
+    background: rgba(201,169,110,0.05);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .upload-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+  .upload-title {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 20px;
+    font-weight: 300;
+    margin-bottom: 6px;
+  }
+  .upload-sub {
+    font-size: 12px;
+    color: var(--warm-mid);
+    letter-spacing: 0.04em;
+  }
+
+  /* CATEGORY FILTER */
+  .category-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .cat-pill {
+    padding: 6px 16px;
+    border-radius: 40px;
+    border: 1px solid var(--light-border);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: transparent;
+    color: var(--warm-mid);
+  }
+  .cat-pill.active {
+    background: var(--charcoal);
+    color: var(--cream);
+    border-color: var(--charcoal);
+  }
+
+  /* CLOTHING GRID */
+  .clothing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+  }
+
+  .clothing-card {
+    border-radius: 12px;
+    background: var(--card-bg);
+    overflow: hidden;
+    border: 1px solid var(--light-border);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .clothing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(44,42,39,0.12);
+  }
+  .clothing-card.selected {
+    outline: 2.5px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .clothing-card .card-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    background: var(--tag-bg);
+  }
+  .card-img-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(135deg, #EDE7DF 0%, #E0D8CF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+  .card-info {
+    padding: 10px 12px 12px;
+  }
+  .card-name {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-tag {
+    font-size: 11px;
+    color: var(--warm-mid);
+    letter-spacing: 0.03em;
+  }
+  .card-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background: rgba(44,42,39,0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .clothing-card:hover .card-remove { display: flex; }
+
+  .empty-wardrobe {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--warm-mid);
+  }
+  .empty-wardrobe .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-wardrobe p { font-family: 'Cormorant Garant', serif; font-size: 20px; font-weight: 300; }
+  .empty-wardrobe small { font-size: 13px; }
+
+  /* ===== STYLIST SECTION ===== */
+  .stylist-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .stylist-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--light-border);
+    border-radius: 20px;
+    padding: 28px;
+    position: sticky;
+    top: 100px;
+  }
+
+  .panel-title {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 22px;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+
+  .occasion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .occasion-btn {
+    padding: 12px 8px;
+    border: 1px solid var(--light-border);
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--warm-mid);
+    transition: all 0.18s;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .occasion-btn .occ-icon { font-size: 20px; display: block; margin-bottom: 5px; }
+  .occasion-btn.active, .occasion-btn:hover {
+    border-color: var(--charcoal);
+    background: var(--charcoal);
+    color: var(--cream);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--light-border);
+    margin: 20px 0;
+  }
+
+  .prompt-label {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 10px;
+  }
+  .prompt-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--light-border);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--charcoal);
+    background: var(--cream);
+    resize: none;
+    height: 80px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .prompt-input:focus { border-color: var(--gold); }
+  .prompt-input::placeholder { color: var(--warm-mid); }
+
+  .generate-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cormorant Garant', serif;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .generate-btn:hover { background: #1a1917; transform: translateY(-1px); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .items-needed {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--warm-mid);
+    text-align: center;
+  }
+  .items-needed strong { color: var(--charcoal); }
+
+  /* OUTFIT RESULTS */
+  .results-area {
+    min-height: 400px;
+  }
+
+  .results-header {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 28px;
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+  .results-header em { font-style: italic; color: var(--gold); }
+
+  /* OUTFIT CARD */
+  .outfit-result-card {
+    background: var(--card-bg);
+    border: 1px solid var(--light-border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: slideUp 0.35s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .outfit-occasion-tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--warm-mid);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 40px;
+    margin-bottom: 16px;
+  }
+
+  .outfit-pieces {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .outfit-piece {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .outfit-piece-img {
+    width: 90px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--light-border);
+    background: var(--tag-bg);
+  }
+  .outfit-piece-img-placeholder {
+    width: 90px;
+    height: 110px;
+    border-radius: 10px;
+    border: 1px solid var(--light-border);
+    background: linear-gradient(135deg, #EDE7DF, #E0D8CF);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .outfit-piece-label {
+    font-size: 11px;
+    color: var(--warm-mid);
+    text-align: center;
+    max-width: 90px;
+    line-height: 1.3;
+  }
+  .outfit-plus {
+    display: flex;
+    align-items: center;
+    color: var(--light-border);
+    font-size: 18px;
+    padding-bottom: 28px;
+  }
+
+  .outfit-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--charcoal);
+    border-top: 1px solid var(--light-border);
+    padding-top: 16px;
+    margin-bottom: 14px;
+  }
+
+  .outfit-tips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .outfit-tip-chip {
+    background: var(--tag-bg);
+    color: var(--warm-mid);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 40px;
+    letter-spacing: 0.02em;
+  }
+
+  /* LOADING STATE */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    gap: 16px;
+    color: var(--warm-mid);
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 2px solid var(--light-border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+  }
+  .loading-sub { font-size: 12px; letter-spacing: 0.04em; }
+
+  /* PLACEHOLDER PROMPT */
+  .prompt-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px 20px;
+    text-align: center;
+    color: var(--warm-mid);
+  }
+  .prompt-placeholder .ph-icon { font-size: 52px; margin-bottom: 20px; opacity: 0.5; }
+  .prompt-placeholder .ph-title {
+    font-family: 'Cormorant Garant', serif;
+    font-size: 26px;
+    font-weight: 300;
+    margin-bottom: 8px;
+    color: var(--charcoal);
+    opacity: 0.6;
+  }
+  .prompt-placeholder .ph-sub { font-size: 13px; max-width: 360px; line-height: 1.6; }
+
+  /* WARDROBE SUMMARY in stylist */
+  .wardrobe-summary {
+    background: var(--tag-bg);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .ws-label { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warm-mid); margin-bottom: 6px; }
+  .ws-mini-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ws-mini-item {
+    width: 36px; height: 44px;
+    border-radius: 6px;
+    background: white;
+    border: 1px solid var(--light-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .ws-mini-item img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ANALYZING LABEL */
+  .analyzing-tag {
+    background: linear-gradient(135deg, var(--gold), #B8924A);
+    color: white;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 40px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  @media (max-width: 768px) {
+    header { padding: 16px 20px; }
+    .logo { font-size: 20px; }
+    .tab-btn { padding: 7px 14px; font-size: 12px; }
+    .main { padding: 24px 16px; }
+    .stylist-layout { grid-template-columns: 1fr; }
+    .stylist-panel { position: static; }
+    .section-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">armar<span>io</span></div>
+  <div class="header-tabs">
+    <button class="tab-btn active" onclick="showSection('wardrobe')">Mi Armario</button>
+    <button class="tab-btn" onclick="showSection('stylist')">Stylist IA</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- WARDROBE SECTION -->
+  <div id="section-wardrobe" class="section active">
+    <div class="section-header">
+      <h1 class="section-title">Mi <em>Armario</em></h1>
+      <span class="item-count" id="item-count">0 prendas</span>
+    </div>
+
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept="image/*" multiple>
+      <div class="upload-icon">📸</div>
+      <div class="upload-title">Sube tus prendas</div>
+      <div class="upload-sub">Arrastra imágenes aquí o haz clic · JPG, PNG, WEBP · la IA analizará cada prenda</div>
+    </div>
+
+    <div class="category-filter" id="category-filter">
+      <button class="cat-pill active" onclick="filterCategory('all', this)">Todo</button>
+      <button class="cat-pill" onclick="filterCategory('tops', this)">Tops</button>
+      <button class="cat-pill" onclick="filterCategory('bottoms', this)">Pantalones / Faldas</button>
+      <button class="cat-pill" onclick="filterCategory('dresses', this)">Vestidos</button>
+      <button class="cat-pill" onclick="filterCategory('outerwear', this)">Abrigos</button>
+      <button class="cat-pill" onclick="filterCategory('shoes', this)">Zapatos</button>
+      <button class="cat-pill" onclick="filterCategory('accessories', this)">Accesorios</button>
+    </div>
+
+    <div class="clothing-grid" id="clothing-grid">
+      <div class="empty-wardrobe" id="empty-msg" style="grid-column:1/-1">
+        <div class="empty-icon">🧺</div>
+        <p>Tu armario está vacío</p>
+        <small>Sube fotos de tus prendas para empezar</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- STYLIST SECTION -->
+  <div id="section-stylist" class="section">
+    <div class="stylist-layout">
+
+      <div class="stylist-panel">
+        <div class="panel-title">¿Para qué ocasión?</div>
+
+        <div class="occasion-grid">
+          <button class="occasion-btn" onclick="selectOccasion('boda', this)">
+            <span class="occ-icon">💍</span>Boda
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('cena formal', this)">
+            <span class="occ-icon">🕯️</span>Cena formal
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('cena informal', this)">
+            <span class="occ-icon">🍷</span>Cena informal
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('trabajo', this)">
+            <span class="occ-icon">💼</span>Trabajo
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('brunch', this)">
+            <span class="occ-icon">☕</span>Brunch
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('fiesta', this)">
+            <span class="occ-icon">🎉</span>Fiesta
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('día casual', this)">
+            <span class="occ-icon">🌤️</span>Casual
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion('deporte', this)">
+            <span class="occ-icon">🏃</span>Deporte
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="prompt-label">Detalla tu petición</div>
+        <textarea class="prompt-input" id="custom-prompt" placeholder="Ej: quiero algo elegante pero cómodo, colores neutros, hace frío..."></textarea>
+
+        <div id="wardrobe-summary-panel"></div>
+
+        <button class="generate-btn" id="generate-btn" onclick="generateOutfit()">
+          ✦ Crear Outfit
+        </button>
+        <div class="items-needed" id="items-needed-msg"></div>
+      </div>
+
+      <div class="results-area" id="results-area">
+        <div class="prompt-placeholder">
+          <div class="ph-icon">✦</div>
+          <div class="ph-title">Tu stylist personal</div>
+          <div class="ph-sub">Elige una ocasión y genera combinaciones con las prendas de tu armario. La IA analizará colores, estilos y siluetas para crear outfits que funcionen.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let wardrobe = JSON.parse(localStorage.getItem('armario_wardrobe') || '[]');
+let selectedOccasion = '';
+let currentFilter = 'all';
+
+// ─── SAVE / LOAD ─────────────────────────────────────────
+function saveWardrobe() {
+  localStorage.setItem('armario_wardrobe', JSON.stringify(wardrobe));
+}
+
+// ─── UI HELPERS ──────────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'stylist') updateStylePanel();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── WARDROBE ─────────────────────────────────────────────
+document.getElementById('file-input').addEventListener('change', e => {
+  handleFiles(Array.from(e.target.files));
+  e.target.value = '';
+});
+
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+});
+
+async function handleFiles(files) {
+  for (const file of files) {
+    const base64 = await fileToBase64(file);
+    const id = Date.now() + Math.random();
+    const item = { id, base64, name: '', category: 'tops', color: '', analyzing: true };
+    wardrobe.push(item);
+    saveWardrobe();
+    renderWardrobe();
+    analyzeClothing(item, file);
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function analyzeClothing(item, file) {
+  try {
+    const base64Data = item.base64.split(',')[1];
+    const mediaType = file.type || 'image/jpeg';
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 300,
+        messages: [{
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: { type: "base64", media_type: mediaType, data: base64Data }
+            },
+            {
+              type: "text",
+              text: `Analiza esta prenda de ropa. Responde SOLO con JSON, sin texto extra ni backticks:
+{"name":"nombre corto descriptivo de la prenda","category":"tops|bottoms|dresses|outerwear|shoes|accessories","color":"color principal en español","style":"casual|formal|sport|smart-casual|elegant","season":"verano|invierno|otoño|primavera|todo el año"}`
+            }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '{}';
+    let clean = text.replace(/```json|```/g, '').trim();
+    const info = JSON.parse(clean);
+
+    const idx = wardrobe.findIndex(w => w.id === item.id);
+    if (idx !== -1) {
+      wardrobe[idx] = { ...wardrobe[idx], ...info, analyzing: false };
+      saveWardrobe();
+      renderWardrobe();
+    }
+  } catch (err) {
+    const idx = wardrobe.findIndex(w => w.id === item.id);
+    if (idx !== -1) {
+      wardrobe[idx].analyzing = false;
+      wardrobe[idx].name = 'Prenda';
+      wardrobe[idx].category = 'tops';
+      saveWardrobe();
+      renderWardrobe();
+    }
+  }
+}
+
+function filterCategory(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderWardrobe();
+}
+
+function renderWardrobe() {
+  const grid = document.getElementById('clothing-grid');
+  const filtered = currentFilter === 'all' ? wardrobe : wardrobe.filter(i => i.category === currentFilter);
+
+  document.getElementById('item-count').textContent = wardrobe.length + ' prenda' + (wardrobe.length !== 1 ? 's' : '');
+  document.getElementById('empty-msg')?.remove();
+
+  // Remove existing cards
+  grid.querySelectorAll('.clothing-card').forEach(c => c.remove());
+
+  if (filtered.length === 0) {
+    if (wardrobe.length === 0) {
+      grid.innerHTML = `<div class="empty-wardrobe" id="empty-msg" style="grid-column:1/-1">
+        <div class="empty-icon">🧺</div>
+        <p>Tu armario está vacío</p>
+        <small>Sube fotos de tus prendas para empezar</small>
+      </div>`;
+    } else {
+      grid.innerHTML = `<div class="empty-wardrobe" id="empty-msg" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <p>Sin prendas en esta categoría</p>
+        <small>Sube más prendas o cambia el filtro</small>
+      </div>`;
+    }
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'clothing-card';
+    card.dataset.id = item.id;
+
+    const imgEl = item.base64
+      ? `<img class="card-img" src="${item.base64}" alt="${item.name || 'Prenda'}">`
+      : `<div class="card-img-placeholder">${categoryEmoji(item.category)}</div>`;
+
+    const analyzingTag = item.analyzing ? `<span class="analyzing-tag">analizando</span>` : '';
+
+    card.innerHTML = `
+      ${imgEl}
+      <button class="card-remove" title="Eliminar" onclick="removeItem(${item.id}, event)">×</button>
+      <div class="card-info">
+        <div class="card-name">${item.name || 'Analizando...'} ${analyzingTag}</div>
+        <div class="card-tag">${item.color ? item.color + ' · ' : ''}${categoryLabel(item.category)}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function removeItem(id, e) {
+  e.stopPropagation();
+  wardrobe = wardrobe.filter(i => i.id !== id);
+  saveWardrobe();
+  renderWardrobe();
+  showToast('Prenda eliminada');
+}
+
+function categoryEmoji(cat) {
+  const map = { tops: '👕', bottoms: '👖', dresses: '👗', outerwear: '🧥', shoes: '👠', accessories: '👜' };
+  return map[cat] || '👔';
+}
+function categoryLabel(cat) {
+  const map = { tops: 'Top', bottoms: 'Pantalón / Falda', dresses: 'Vestido', outerwear: 'Abrigo', shoes: 'Zapatos', accessories: 'Accesorio' };
+  return map[cat] || cat;
+}
+
+// ─── STYLIST ──────────────────────────────────────────────
+function selectOccasion(occ, el) {
+  selectedOccasion = occ;
+  document.querySelectorAll('.occasion-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateStylePanel() {
+  const panel = document.getElementById('wardrobe-summary-panel');
+  if (wardrobe.length === 0) {
+    document.getElementById('items-needed-msg').innerHTML = 'Añade prendas en <strong>Mi Armario</strong> primero';
+    return;
+  }
+  document.getElementById('items-needed-msg').innerHTML = `<strong>${wardrobe.length}</strong> prendas disponibles`;
+
+  panel.innerHTML = `
+    <div class="wardrobe-summary">
+      <div class="ws-label">Tu armario</div>
+      <div class="ws-mini-grid">
+        ${wardrobe.slice(0,10).map(item => `
+          <div class="ws-mini-item">
+            ${item.base64 ? `<img src="${item.base64}" alt="">` : categoryEmoji(item.category)}
+          </div>
+        `).join('')}
+        ${wardrobe.length > 10 ? `<div class="ws-mini-item" style="font-size:10px;color:var(--warm-mid)">+${wardrobe.length-10}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+async function generateOutfit() {
+  if (wardrobe.length < 2) {
+    showToast('Necesitas al menos 2 prendas en tu armario');
+    return;
+  }
+  if (!selectedOccasion) {
+    showToast('Elige una ocasión primero');
+    return;
+  }
+
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.textContent = 'Creando outfit...';
+
+  const resultsArea = document.getElementById('results-area');
+  resultsArea.innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div class="loading-text">Analizando tu armario...</div>
+      <div class="loading-sub">La IA está combinando tus prendas</div>
+    </div>
+  `;
+
+  const customPrompt = document.getElementById('custom-prompt').value.trim();
+
+  // Build wardrobe summary for the prompt (base64 images + metadata)
+  const wardrobeForAI = wardrobe.map((item, i) => ({
+    index: i,
+    id: item.id,
+    name: item.name || 'Prenda',
+    category: item.category,
+    color: item.color || '',
+    style: item.style || '',
+    season: item.season || ''
+  }));
+
+  // Send images as content blocks
+  const imageBlocks = wardrobe.map((item, i) => ([
+    {
+      type: "image",
+      source: {
+        type: "base64",
+        media_type: "image/jpeg",
+        data: item.base64.split(',')[1]
+      }
+    },
+    {
+      type: "text",
+      text: `[Prenda ${i}: ${item.name || 'Prenda'}, categoría: ${item.category}, color: ${item.color || 'desconocido'}]`
+    }
+  ])).flat();
+
+  const systemPrompt = `Eres un stylist de moda experto. Analizas imágenes de prendas y creas outfits combinados. Responde SIEMPRE en español y SOLO con JSON válido, sin texto extra ni backticks ni markdown.`;
+
+  const userPrompt = `Tengo estas ${wardrobe.length} prendas en mi armario (las imágenes adjuntas con sus etiquetas).
+
+OCASIÓN: ${selectedOccasion}
+${customPrompt ? `PETICIÓN ADICIONAL: ${customPrompt}` : ''}
+
+CATÁLOGO:
+${JSON.stringify(wardrobeForAI, null, 2)}
+
+Crea 2 outfits completos para esta ocasión usando las prendas disponibles. Para cada outfit usa los índices del catálogo.
+
+Responde SOLO con este JSON (sin texto antes ni después):
+{
+  "outfits": [
+    {
+      "name": "nombre del look",
+      "occasion": "${selectedOccasion}",
+      "pieces": [0, 2, 5],
+      "description": "descripción detallada de por qué funciona este outfit, los colores que armonizan, el estilo general y cómo llevarlo",
+      "tips": ["consejo 1 de estilismo", "consejo 2", "consejo 3"],
+      "vibe": "elegante / casual / romántico / etc"
+    }
+  ]
+}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1500,
+        system: systemPrompt,
+        messages: [{
+          role: "user",
+          content: [
+            ...imageBlocks,
+            { type: "text", text: userPrompt }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '{}';
+    let clean = text.replace(/```json|```/g, '').trim();
+
+    // Extract JSON if there's surrounding text
+    const jsonMatch = clean.match(/\{[\s\S]*\}/);
+    if (jsonMatch) clean = jsonMatch[0];
+
+    const result = JSON.parse(clean);
+    renderOutfits(result.outfits || [], selectedOccasion);
+
+  } catch (err) {
+    resultsArea.innerHTML = `
+      <div class="loading-state" style="color:#c0392b">
+        <div style="font-size:32px">⚠️</div>
+        <div class="loading-text" style="font-style:normal">Error al generar outfit</div>
+        <div class="loading-sub">Revisa tu conexión e inténtalo de nuevo</div>
+      </div>
+    `;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✦ Crear Outfit';
+  }
+}
+
+function renderOutfits(outfits, occasion) {
+  const resultsArea = document.getElementById('results-area');
+
+  if (!outfits || outfits.length === 0) {
+    resultsArea.innerHTML = `<div class="prompt-placeholder">
+      <div class="ph-icon">🤔</div>
+      <div class="ph-title">Sin resultados</div>
+      <div class="ph-sub">Intenta añadir más prendas o cambiar la ocasión</div>
+    </div>`;
+    return;
+  }
+
+  const occasionEmojis = {
+    'boda': '💍', 'cena formal': '🕯️', 'cena informal': '🍷',
+    'trabajo': '💼', 'brunch': '☕', 'fiesta': '🎉',
+    'día casual': '🌤️', 'deporte': '🏃'
+  };
+  const emoji = occasionEmojis[occasion] || '✦';
+
+  resultsArea.innerHTML = `<div class="results-header">${emoji} Outfits para <em>${occasion}</em></div>`;
+
+  outfits.forEach(outfit => {
+    const card = document.createElement('div');
+    card.className = 'outfit-result-card';
+
+    const pieces = (outfit.pieces || []).map(idx => wardrobe[idx]).filter(Boolean);
+
+    const piecesHTML = pieces.map((item, i) => `
+      ${i > 0 ? '<div class="outfit-plus">+</div>' : ''}
+      <div class="outfit-piece">
+        ${item.base64
+          ? `<img class="outfit-piece-img" src="${item.base64}" alt="${item.name}">`
+          : `<div class="outfit-piece-img-placeholder">${categoryEmoji(item.category)}</div>`
+        }
+        <div class="outfit-piece-label">${item.name || categoryLabel(item.category)}</div>
+      </div>
+    `).join('');
+
+    const tipsHTML = (outfit.tips || []).map(t =>
+      `<span class="outfit-tip-chip">✦ ${t}</span>`
+    ).join('');
+
+    card.innerHTML = `
+      <span class="outfit-occasion-tag">${outfit.vibe || occasion}</span>
+      <div class="outfit-pieces">${piecesHTML}</div>
+      <div class="outfit-description">${outfit.description || ''}</div>
+      ${tipsHTML ? `<div class="outfit-tips">${tipsHTML}</div>` : ''}
+    `;
+
+    resultsArea.appendChild(card);
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+renderWardrobe();
+
+// Register Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// PWA Install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => { if (deferredPrompt) showInstallBanner(); }, 3000);
+});
+
+function showInstallBanner() {
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2C2A27;color:#F7F3EE;padding:14px 20px;border-radius:16px;display:flex;align-items:center;gap:12px;font-size:13px;z-index:1000;box-shadow:0 8px 32px rgba(0,0,0,0.25);max-width:340px;width:90%;`;
+  banner.innerHTML = `<span style="font-size:20px">📲</span><span style="flex:1;line-height:1.4">Instala <strong>Armario</strong> en tu teléfono</span><button onclick="installPWA()" style="background:#C9A96E;color:#2C2A27;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap">Instalar</button><button onclick="this.parentElement.remove()" style="background:transparent;color:#8B7D6B;border:none;font-size:18px;cursor:pointer;padding:0 4px">×</button>`;
+  document.body.appendChild(banner);
+}
+
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner')?.remove();
+  if (outcome === 'accepted') showToast('¡App instalada correctamente! 🎉');
+}
+</script>
+</body>
+</html>
